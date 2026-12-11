@@ -110,8 +110,8 @@
 </main>
 
 <script>
-  // Paste your webhook URL (Make, n8n, Zapier, etc.). Leave empty to only log the payload.
-  const WEBHOOK_URL = "";
+  // Your Formspree form endpoint, e.g. "https://formspree.io/f/abcdwxyz"
+  const FORMSPREE_URL = "PASTE_YOUR_FORMSPREE_URL_HERE";
 
   const order = ["q1", "q2", "q3", "q4", "email", "plan"];
   const answers = {};
@@ -191,18 +191,28 @@
     };
 
     const btn = document.getElementById("submitBtn");
-    btn.disabled = true; btn.textContent = "Building your blueprint…";
-    if (WEBHOOK_URL) {
-      try {
-        await fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          keepalive: true
-        });
-      } catch (err) { console.error("Webhook failed", err); }
-    } else {
-      console.log("WEBHOOK_URL not set. Payload:", payload);
+    const btnLabel = btn.textContent;
+    const fail = msg => { emailError.textContent = msg; btn.disabled = false; btn.textContent = btnLabel; };
+
+    if (!FORMSPREE_URL.startsWith("https://")) {
+      console.error("FORMSPREE_URL is not set. Payload:", payload);
+      fail("We couldn't save your blueprint right now. Please try again in a moment.");
+      return;
+    }
+
+    emailError.textContent = "";
+    btn.disabled = true; btn.textContent = "Unlocking...";
+    try {
+      const res = await fetch(FORMSPREE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`Formspree responded ${res.status}`);
+    } catch (err) {
+      console.error("Submit failed", err);
+      fail("Something went wrong sending your blueprint. Check your connection and try again.");
+      return;
     }
 
     document.getElementById("planBadge").textContent = `Level ${p.level} · Your Custom Blueprint`;
@@ -210,7 +220,7 @@
     document.getElementById("diag1").textContent = ISSUE_LINE[answers.biggest_issue](answers.pullup_max);
     document.getElementById("diag2").textContent = ACTIVITY_LINE[answers.activity_status](p.protocol);
     document.getElementById("planGoal").textContent = `Built around your goal: ${answers.goal}.`;
-    btn.disabled = false; btn.textContent = "Send my blueprint";
+    btn.disabled = false; btn.textContent = btnLabel;
     show(5);
   });
 
