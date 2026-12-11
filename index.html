@@ -110,8 +110,8 @@
 </main>
 
 <script>
-  // Your Formspree form endpoint, e.g. "https://formspree.io/f/abcdwxyz"
-  const FORMSPREE_URL = "PASTE_YOUR_FORMSPREE_URL_HERE";
+  // Google Apps Script Web App (deployed with access: Anyone)
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbydCbceu1r33J598CMmgovjV73updZVa55iuNpO6H_finPPeyNXE4A-asmC3PtUhwcXTA/exec";
 
   const order = ["q1", "q2", "q3", "q4", "email", "plan"];
   const answers = {};
@@ -185,17 +185,15 @@
       biggest_issue: answers.biggest_issue,
       pullup_max: answers.pullup_max,
       activity_status: answers.activity_status,
-      level: p.level,
-      protocol: p.protocol,
-      submitted_at: new Date().toISOString()
+      protocol: p.protocol
     };
 
     const btn = document.getElementById("submitBtn");
     const btnLabel = btn.textContent;
     const fail = msg => { emailError.textContent = msg; btn.disabled = false; btn.textContent = btnLabel; };
 
-    if (!FORMSPREE_URL.startsWith("https://")) {
-      console.error("FORMSPREE_URL is not set. Payload:", payload);
+    if (!WEB_APP_URL.startsWith("https://")) {
+      console.error("WEB_APP_URL is not set. Payload:", payload);
       fail("We couldn't save your blueprint right now. Please try again in a moment.");
       return;
     }
@@ -203,12 +201,12 @@
     emailError.textContent = "";
     btn.disabled = true; btn.textContent = "Unlocking...";
     try {
-      const res = await fetch(FORMSPREE_URL, {
+      const res = await fetch(WEB_APP_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error(`Formspree responded ${res.status}`);
+      if (!res.ok) throw new Error(`Web App responded ${res.status}`);
     } catch (err) {
       console.error("Submit failed", err);
       fail("Something went wrong sending your blueprint. Check your connection and try again.");
