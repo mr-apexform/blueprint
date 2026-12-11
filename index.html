@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR. APEX BLUEPRINT</title>
+<style>
+  :root { --bg:#0A0A0C; --card:#17171B; --line:#2A2A31; --fg:#F2F2F2; --muted:#9A9AA5; --accent:#FF6A13; --err:#FF5C5C; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh; display:flex; justify-content:center; }
+  main { width:100%; max-width:480px; padding:0 20px 32px; }
+  .hero { position:relative; margin:0 -20px 14px; height:250px; overflow:hidden; }
+  .hero img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 15%; }
+  .hero::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(to bottom, transparent 72%, #0A0A0C 100%),
+               linear-gradient(to right, #0A0A0C 0%, transparent 10%, transparent 90%, #0A0A0C 100%); }
+  @media (max-width:600px) { .hero { height:200px; } }
+  .brand { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  .progress { height:4px; background:var(--line); border-radius:2px; margin:16px 0 28px; overflow:hidden; }
+  .progress > div { height:100%; width:0; background:var(--accent); transition:width .25s; }
+  .screen { display:none; }
+  .screen.active { display:block; animation:in .2s ease-out; }
+  @keyframes in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  .step { color:var(--muted); font-size:14px; margin-bottom:8px; }
+  h1 { font-size:24px; line-height:1.3; margin-bottom:24px; }
+  .opt { display:block; width:100%; text-align:left; padding:18px 18px; margin-bottom:12px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:12px; font-size:17px; cursor:pointer; transition:border-color .15s, background .15s; }
+  .opt:hover, .opt:focus-visible { border-color:var(--accent); outline:none; }
+  .opt.picked { border-color:var(--accent); background:#2A1A10; }
+  .back { background:none; border:none; color:var(--muted); font-size:14px; padding:8px 0; cursor:pointer; margin-top:4px; }
+  .sub { color:var(--muted); font-size:16px; line-height:1.5; margin:-12px 0 24px; }
+  input[type=email] { width:100%; padding:16px; font-size:17px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:12px; }
+  input[type=email]:focus { border-color:var(--accent); outline:none; }
+  .error { color:var(--err); font-size:14px; min-height:20px; margin:8px 0 4px; }
+  .cta { width:100%; padding:18px; font-size:17px; font-weight:600; background:var(--accent); color:#111; border:none; border-radius:12px; cursor:pointer; }
+  .cta:disabled { opacity:.6; cursor:wait; }
+  .fine { color:var(--muted); font-size:13px; margin-top:12px; text-align:center; }
+  .badge { display:inline-block; padding:6px 12px; border-radius:999px; background:#2A1A10; color:var(--accent); font-weight:600; font-size:14px; margin-bottom:14px; }
+  .diag { background:var(--card); border-left:3px solid var(--accent); padding:16px 18px; border-radius:0; line-height:1.55; font-size:16px; margin:20px 0; }
+  .diag p + p { margin-top:10px; }
+  .done { color:var(--muted); font-size:15px; line-height:1.5; }
+  @media (max-height:700px) {
+    .progress { margin:12px 0 18px; }
+    h1 { font-size:21px; margin-bottom:16px; }
+    .opt { padding:14px 16px; margin-bottom:10px; font-size:16px; }
+    .step { margin-bottom:6px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero"><img src="mr-apex.webp" alt="Mr. Apex holding gymnastic rings" width="2720" height="1530" fetchpriority="high"></div>
+  <div class="brand">MR. APEX BLUEPRINT</div>
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+  <section class="screen" id="q1" data-key="goal">
+    <div class="step">Step 1 of 4</div>
+    <h1>So we know more about you — what's your main goal?</h1>
+    <button class="opt">Pound-for-Pound Strength</button>
+    <button class="opt">V-Taper &amp; Lean Mass</button>
+    <button class="opt">Full Workout From Home</button>
+  </section>
+
+  <section class="screen" id="q2" data-key="biggest_issue">
+    <div class="step">Step 2 of 4</div>
+    <h1>What's your biggest issue right now?</h1>
+    <button class="opt">Low strength</button>
+    <button class="opt">Overweight / not happy with my body condition</button>
+    <button class="opt">Don't know where to start with calisthenics</button>
+    <button class="back" type="button">← Back</button>
+  </section>
+
+  <section class="screen" id="q3" data-key="pullup_max">
+    <div class="step">Step 3 of 4</div>
+    <h1>Strict pull-up max right now?</h1>
+    <button class="opt">0–4</button>
+    <button class="opt">5–9</button>
+    <button class="opt">10+</button>
+    <button class="back" type="button">← Back</button>
+  </section>
+
+  <section class="screen" id="q4" data-key="activity_status">
+    <div class="step">Step 4 of 4</div>
+    <h1>Are you currently working out (gym, sports, or home)?</h1>
+    <button class="opt">Currently working out</button>
+    <button class="opt">Stopped within the last 6 months</button>
+    <button class="opt">6+ months since my last workout</button>
+    <button class="back" type="button">← Back</button>
+  </section>
+
+  <section class="screen" id="email">
+    <h1 id="emailHeadline">Your Custom Blueprint is Ready.</h1>
+    <p class="sub">Enter your email to unlock your Level and start your new journey.</p>
+    <form id="emailForm" novalidate>
+      <label for="emailInput" class="step">Email</label>
+      <input type="email" id="emailInput" autocomplete="email" placeholder="you@example.com">
+      <div class="error" id="emailError" role="alert"></div>
+      <button class="cta" id="submitBtn" type="submit">Send my blueprint</button>
+      <p class="fine">No spam. Unsubscribe in one click.</p>
+    </form>
+    <button class="back" type="button">← Back</button>
+  </section>
+
+  <section class="screen" id="plan">
+    <div class="badge" id="planBadge"></div>
+    <h1 id="planTitle"></h1>
+    <div class="diag"><p id="diag1"></p><p id="diag2"></p></div>
+    <p class="done" id="planGoal"></p>
+    <p class="done">Your 7-Day Fix is on its way to your inbox. Week 0: ✅ complete.</p>
+  </section>
+</main>
+
+<script>
+  // Paste your webhook URL (Make, n8n, Zapier, etc.). Leave empty to only log the payload.
+  const WEBHOOK_URL = "";
+
+  const order = ["q1", "q2", "q3", "q4", "email", "plan"];
+  const answers = {};
+  let current = 0;
+
+  const PROTOCOLS = {
+    "0–4": { level: 1, protocol: "Foundation Protocol" },
+    "5–9": { level: 2, protocol: "Strength & Frame Protocol" },
+    "10+": { level: 3, protocol: "Weighted Apex Protocol" }
+  };
+
+  const ISSUE_LINE = {
+    "Low strength":
+      m => `At ${m} strict reps, your limit is force output, not effort. More random sets won't fix it; loading the right range will.`,
+    "Overweight / not happy with my body condition":
+      m => `At ${m} strict reps, every extra kilo is load on the bar. Building pulling strength and leaning out are one job, not two.`,
+    "Don't know where to start with calisthenics":
+      m => `At ${m} strict reps, you don't need more options. You need one sequence: the exact next step for your level.`
+  };
+
+  const ACTIVITY_LINE = {
+    "Currently working out":
+      p => `You're already training, so we change what you do, not how much. Your ${p} slots into your current week.`,
+    "Stopped within the last 6 months":
+      p => `You stopped recently, so strength comes back faster than it was built. Your ${p} starts as a re-entry, not a restart.`,
+    "6+ months since my last workout":
+      p => `It's been 6+ months, and tendons lag behind muscles. Your ${p} keeps the first 2 weeks deliberately lighter to keep you injury-free.`
+  };
+
+  function show(i) {
+    current = i;
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const el = document.getElementById(order[i]);
+    el.classList.add("active");
+    document.getElementById("bar").style.width = Math.min(100, (i / 5) * 100) + "%";
+    if (order[i] === "email") {
+      document.getElementById("emailHeadline").textContent = `Your Custom ${answers.goal} Blueprint is Ready.`;
+      setTimeout(() => document.getElementById("emailInput").focus(), 50);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll(".screen[data-key]").forEach(screen => {
+    const key = screen.dataset.key;
+    screen.querySelectorAll(".opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        screen.querySelectorAll(".opt").forEach(b => b.classList.remove("picked"));
+        btn.classList.add("picked");
+        answers[key] = btn.textContent.trim();
+        setTimeout(() => show(current + 1), 180);
+      });
+    });
+  });
+
+  document.querySelectorAll(".back").forEach(b => b.addEventListener("click", () => show(Math.max(0, current - 1))));
+
+  const emailInput = document.getElementById("emailInput");
+  const emailError = document.getElementById("emailError");
+  emailInput.addEventListener("input", () => { emailError.textContent = ""; });
+
+  document.getElementById("emailForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    if (!email) { emailError.textContent = "Enter your email to get your blueprint."; return; }
+    if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)) { emailError.textContent = "That email doesn't look right. Check it and try again."; return; }
+
+    const p = PROTOCOLS[answers.pullup_max];
+    const payload = {
+      email,
+      goal: answers.goal,
+      biggest_issue: answers.biggest_issue,
+      pullup_max: answers.pullup_max,
+      activity_status: answers.activity_status,
+      level: p.level,
+      protocol: p.protocol,
+      submitted_at: new Date().toISOString()
+    };
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true; btn.textContent = "Building your blueprint…";
+    if (WEBHOOK_URL) {
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch (err) { console.error("Webhook failed", err); }
+    } else {
+      console.log("WEBHOOK_URL not set. Payload:", payload);
+    }
+
+    document.getElementById("planBadge").textContent = `Level ${p.level} · Your Custom Blueprint`;
+    document.getElementById("planTitle").textContent = `Your ${p.protocol}`;
+    document.getElementById("diag1").textContent = ISSUE_LINE[answers.biggest_issue](answers.pullup_max);
+    document.getElementById("diag2").textContent = ACTIVITY_LINE[answers.activity_status](p.protocol);
+    document.getElementById("planGoal").textContent = `Built around your goal: ${answers.goal}.`;
+    btn.disabled = false; btn.textContent = "Send my blueprint";
+    show(5);
+  });
+
+  show(0);
+</script>
+</body>
+</html>
