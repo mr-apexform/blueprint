@@ -178,7 +178,7 @@
     if (!email) { emailError.textContent = "Enter your email to get your blueprint."; return; }
     if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)) { emailError.textContent = "That email doesn't look right. Check it and try again."; return; }
 
-    const p = PROTOCOLS[answers.pullup_max];
+    const p = getProtocol();
     const payload = {
       email,
       goal: answers.goal,
@@ -190,37 +190,59 @@
 
     const btn = document.getElementById("submitBtn");
     const btnLabel = btn.textContent;
-    const fail = msg => { emailError.textContent = msg; btn.disabled = false; btn.textContent = btnLabel; };
-
-    if (!WEB_APP_URL.startsWith("https://")) {
-      console.error("WEB_APP_URL is not set. Payload:", payload);
-      fail("We couldn't save your blueprint right now. Please try again in a moment.");
-      return;
-    }
-
     emailError.textContent = "";
     btn.disabled = true; btn.textContent = "Unlocking...";
-    try {
-      const res = await fetch(WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`Web App responded ${res.status}`);
-    } catch (err) {
-      console.error("Submit failed", err);
-      fail("Something went wrong sending your blueprint. Check your connection and try again.");
-      return;
-    }
 
-    document.getElementById("planBadge").textContent = `Level ${p.level} · Your Custom Blueprint`;
-    document.getElementById("planTitle").textContent = `Your ${p.protocol}`;
-    document.getElementById("diag1").textContent = ISSUE_LINE[answers.biggest_issue](answers.pullup_max);
-    document.getElementById("diag2").textContent = ACTIVITY_LINE[answers.activity_status](p.protocol);
-    document.getElementById("planGoal").textContent = `Built around your goal: ${answers.goal}.`;
-    btn.disabled = false; btn.textContent = btnLabel;
-    show(5);
+    try {
+      // Fire-and-forget: no-cors gives an opaque response, so we never wait on Google's redirect.
+      let fetchPromise;
+      try {
+        fetchPromise = fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Submit failed to start", err);
+        fetchPromise = Promise.resolve();
+      }
+      await Promise.race([
+        fetchPromise.catch(err => console.error("Submit failed", err)),
+        new Promise(r => setTimeout(r, 1200))
+      ]);
+      showPlan();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = btnLabel;
+    }
   });
+
+  function getProtocol() {
+    return PROTOCOLS[answers.pullup_max] || PROTOCOLS["0–4"];
+  }
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function showPlan() {
+    try {
+      const p = getProtocol();
+      const issueLine = ISSUE_LINE[answers.biggest_issue];
+      const activityLine = ACTIVITY_LINE[answers.activity_status];
+      setText("planBadge", `Level ${p.level} · Your Custom Blueprint`);
+      setText("planTitle", `Your ${p.protocol}`);
+      setText("diag1", issueLine ? issueLine(answers.pullup_max || "your current") : "");
+      setText("diag2", activityLine ? activityLine(p.protocol) : `Your ${p.protocol} is built to start exactly where you are.`);
+      setText("planGoal", answers.goal ? `Built around your goal: ${answers.goal}.` : "");
+    } catch (err) {
+      console.error("Plan render failed", err);
+    }
+    show(order.indexOf("plan"));
+  }
 
   show(0);
 </script>
